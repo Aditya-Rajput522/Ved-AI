@@ -42,3 +42,9 @@ jobs:
 
       - name: Ruff format check
         run: uvx --from ruff==0.17.4 ruff format --check .
+
+      - name: SQLCipher M0 compatibility probe
+        shell: pwsh
+        run: |
+          uv run --with sqlcipher3==0.6.5 python -c "import importlib.metadata as m; d=m.distribution('sqlcipher3'); print('sqlcipher3 version:', d.version); print('License metadata:', d.metadata.get('License')); print('License classifiers:', [v for v in d.metadata.get_all('Classifier', []) if 'License' in v])"
+          uv run --with sqlcipher3==0.6.5 python tools/sqlcipher_probe.py
