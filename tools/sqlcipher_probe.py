@@ -58,9 +58,7 @@ def main() -> int:
                 raise RuntimeError("FTS5 query failed")
 
             connection.commit()
-            result = connection.execute(
-                "SELECT value FROM probe WHERE id = 1"
-            ).fetchone()
+            result = connection.execute("SELECT value FROM probe WHERE id = 1").fetchone()
             if result != ("ved-ai-m0",):
                 raise RuntimeError("Encrypted database round-trip failed")
             connection.close()
@@ -82,13 +80,9 @@ def main() -> int:
 
             wrong_key_connection = sqlcipher.connect(str(database_path))
             try:
-                wrong_key_connection.execute(
-                    f"PRAGMA key = \"x'{secrets.token_hex(32)}'\""
-                )
+                wrong_key_connection.execute(f"PRAGMA key = \"x'{secrets.token_hex(32)}'\"")
                 try:
-                    wrong_key_connection.execute(
-                        "SELECT count(*) FROM sqlite_master"
-                    ).fetchone()
+                    wrong_key_connection.execute("SELECT count(*) FROM sqlite_master").fetchone()
                 except Exception:
                     pass
                 else:
