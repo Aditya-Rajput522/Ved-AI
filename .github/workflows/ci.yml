@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "chore/**", "feat/**", "fix/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Windows 11 / Python 3.13 baseline
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.0"
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Sync locked environment
+        run: uv sync --locked --no-dev
+
+      - name: Compile source
+        run: uv run --locked python -m compileall -q src tests tools
+
+      - name: Unit tests
+        env:
+          PYTHONPATH: src
+        run: uv run --locked python -m unittest discover -s tests -v
+
+      - name: Ruff lint
+        run: uvx --from ruff==0.17.4 ruff check .
+
+      - name: Ruff format check
+        run: uvx --from ruff==0.17.4 ruff format --check .

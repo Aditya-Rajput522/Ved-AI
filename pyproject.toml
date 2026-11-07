@@ -1,0 +1,19 @@
+[project]
+name = "ved-ai"
+version = "0.1.0"
+description = "A local-first, model-independent AI computer operator."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+authors = [{ name = "Ved-AI contributors" }]
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
