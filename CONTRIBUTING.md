@@ -22,6 +22,30 @@
 3. Run `uv sync --locked`, `uv run python -m unittest discover -s tests -v`, `uvx --from ruff==0.17.4 ruff check .`, and `uvx --from ruff==0.17.4 ruff format --check .`.
 4. Document dependency and architecture decisions.
 5. Open a pull request against `main`; do not push implementation changes directly to `main`.
+6. Before merging, inspect the complete diff, confirm CI is green, and record a self-review checklist in the PR. A sole repository owner must not configure an approval requirement that they cannot satisfy by approving their own PR.
+
+## Issue labels
+
+Use these labels consistently when available:
+- `type: bug`
+- `type: feature`
+- `type: docs`
+- `type: security`
+- `area: architecture`
+- `area: desktop`
+- `area: browser`
+- `area: memory`
+- `area: voice`
+- `priority: high`
+- `priority: normal`
+- `status: blocked`
+
+## Releases and tags
+
+- Use semantic version tags: `vMAJOR.MINOR.PATCH`.
+- Tags must point to a reviewed commit on `main` after required CI checks pass.
+- Do not create a release tag for an unreviewed or draft milestone.
+- Release notes must identify changes, known limitations, dependency/license notices and the corresponding SBOM when release packaging begins.
 
 ## Security
 
