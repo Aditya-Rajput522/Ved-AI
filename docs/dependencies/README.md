@@ -1,6 +1,6 @@
 # Dependency and License Register
 
-No application runtime dependencies have been accepted yet. Keep the initial runtime dependency set empty until a dependency has passed the M0 compatibility and license review.
+No application runtime dependencies have been accepted yet. Keep the initial runtime dependency set empty until a dependency has passed the M0 compatibility, provenance and license review.
 
 For every proposed dependency, record:
 
@@ -21,12 +21,20 @@ For every proposed dependency, record:
 
 | Dependency | Purpose | Status | Notes |
 |---|---|---|---|
-| Python 3.13 x64 | Runtime baseline | Pinned baseline | Exact patch supplied by environment; compatibility range is 3.13.x |
-| uv | Environment and lock management | Tooling selected | Pin the installer/tool version in CI and document local version |
-| Ruff | Formatting and linting | Tooling selected | CI invokes exact version 0.17.4; MIT; not an application runtime dependency |
-| SQLCipher Python binding | Encrypted SQLite adapter | Under M0 evaluation | Do not add to runtime dependencies until the Windows spike passes |
-| PySide6 | Desktop UI | Deferred to M1 | LGPL/GPL and distribution compliance review required before adoption |
+| Python 3.13 x64 | Runtime baseline | Selected | Project requires Python 3.13.x |
+| uv | Environment and lock management | Selected | CI pins uv 0.10.0; commit `uv.lock` |
+| Ruff | Formatting and linting | Selected tooling | CI invokes exact version 0.17.4; MIT; not an application runtime dependency |
+| sqlcipher3 0.6.5 | Encrypted SQLite adapter candidate | NO-GO / not adopted | Technical probe passed on Windows CPython 3.13; PyPI reports no release provenance; installed metadata has no License field/classifiers; exact wheel SHA-256 not captured; full bundled notice inventory remains open. See `docs/M0/sqlcipher-compatibility-spike.md`. |
+| SQLCipher Community Edition 4.20.0 | Encryption engine bundled in tested wheel | Candidate only | SQLCipher CE uses a BSD-style license with user-accessible attribution/notice obligations. Exact bundled license files still need verification before redistribution. |
+| PySide6 | Desktop UI | Deferred to M1 | Qt for Python is offered under LGPLv3/GPLv3 or commercial terms. Select a distribution/compliance path before adoption. |
 | Playwright | Browser adapter | Deferred to relevant milestone | Runtime/browser installation and license review required before adoption |
+
+## Licensing notes
+
+- The upstream `sqlcipher3` binding repository publishes a Zlib license. This does not by itself prove the complete license set for a wheel bundling SQLCipher and other native components.
+- SQLCipher Community Edition is available for open-source and closed-source commercial use subject to its BSD-style license and required copyright/license notices. Preserve the required notices in a user-accessible application/documentation location.
+- PySide6 is available under LGPLv3/GPLv3 and commercial licensing. The intended proprietary/commercial distribution must be assessed against the LGPL conditions or a commercial license; do not assume that installing from PyPI resolves the product's compliance obligations.
+- These are engineering inventory notes, not legal advice or a final legal opinion.
 
 ## SBOM plan
 
