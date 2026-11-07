@@ -46,8 +46,10 @@ jobs:
       - name: Record SQLCipher wheel artifact hash
         shell: pwsh
         run: |
-          uv pip download --no-deps --only-binary=:all: --dest $env:RUNNER_TEMP sqlcipher3==0.6.5
-          Get-ChildItem $env:RUNNER_TEMP -Filter "sqlcipher3-0.6.5-*.whl" | Get-FileHash -Algorithm SHA256 | Format-List
+          uv run --with pip python -m pip download --no-deps --only-binary=:all: --dest $env:RUNNER_TEMP sqlcipher3==0.6.5
+          $wheel = Get-ChildItem $env:RUNNER_TEMP -Filter "sqlcipher3-0.6.5-*.whl" | Select-Object -First 1
+          if (-not $wheel) { throw "Expected SQLCipher wheel was not downloaded" }
+          Get-FileHash $wheel.FullName -Algorithm SHA256 | Format-List
 
       - name: SQLCipher M0 compatibility probe
         shell: pwsh
