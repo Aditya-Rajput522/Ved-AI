@@ -21,7 +21,7 @@ Verify that a candidate Python binding/native build can be installed and operate
 | PyPI release | 2026-11-05 |
 | PyPI provenance | PyPI reports no provenance for files in this release |
 | Installed package license metadata | `License: None`; no License classifiers in wheel metadata |
-| Wheel SHA-256 | Not captured in run #8; must be captured before any adoption decision |
+| Wheel SHA-256 | `C3B5F2AFC45A64D987DDE007C8EF7D21F47014DCF85633C29CCCDD764CDEDEC3` (run #17) |
 
 The `sqlcipher3` upstream repository exposes a Zlib license for its binding project. That fact alone does not establish the complete licensing and notice set for the bundled SQLCipher binary and its integrated components. SQLCipher Community Edition has a separate BSD-style notice and attribution requirement. Review the exact wheel contents and all bundled notices before redistribution.
 
@@ -69,7 +69,7 @@ Do not silently fall back to standard SQLite because it does not provide the req
 - [x] Wrong key is rejected on first database read.
 - [x] FTS5 virtual table creation and query succeed.
 - [x] WAL mode is available and reported.
-- [ ] Exact wheel SHA-256 captured and retained.
+- [x] Exact wheel SHA-256 captured and retained in CI log.
 - [ ] Complete bundled license and notice inventory reviewed.
 - [ ] Artifact provenance/build origin independently verified or source-build fallback completed.
 - [ ] Project owner accepts a candidate for runtime use after evidence review.
@@ -83,7 +83,7 @@ Do not silently fall back to standard SQLite because it does not provide the req
 | Python version / architecture | CPython 3.13 / x64 |
 | Package / version | `sqlcipher3==0.6.5` |
 | Wheel filename | `sqlcipher3-0.6.5-cp313-cp313-win_amd64.whl` (selected by pip-compatible resolver) |
-| Wheel SHA-256 | Not captured |
+| Wheel SHA-256 | `C3B5F2AFC45A64D987DDE007C8EF7D21F47014DCF85633C29CCCDD764CDEDEC3` |
 | SQLCipher version | 4.20.0 community |
 | License metadata | Missing in installed distribution metadata |
 | PyPI provenance | None reported for release files |
