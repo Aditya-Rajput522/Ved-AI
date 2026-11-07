@@ -1,6 +1,7 @@
 # M0 SQLCipher Compatibility Spike
 
-**Status:** NOT RUN — requires a native Windows x64 + CPython 3.13 environment  
+**Technical result:** PASS in GitHub Actions run #8 (2026-11-07)  
+**Candidate adoption decision:** NOT APPROVED — provenance and complete license evidence are insufficient  
 **Decision owner:** Project owner  
 **Scope:** Early compatibility screen only. Full encryption, key lifecycle, recovery, backup/restore, migrations and rekey validation remain M2 work.
 
@@ -8,57 +9,87 @@
 
 Verify that a candidate Python binding/native build can be installed and operated on Windows x64 with CPython 3.13 before it is accepted as an implementation dependency.
 
-## Candidate evaluation
+## Candidate tested
 
-The first candidate to evaluate is the maintained `sqlcipher3` Python binding distribution. Do not assume that a published wheel is compatible until the exact CPython 3.13 / Windows x86-64 artifact is verified.
+| Field | Evidence |
+|---|---|
+| Package | `sqlcipher3` |
+| Version | `0.6.5` |
+| Tested artifact target | CPython 3.13, Windows x86-64 wheel (`cp313-cp313-win_amd64`) |
+| Runtime | GitHub Actions `windows-latest`, Python 3.13 |
+| SQLCipher runtime | `4.20.0 community` |
+| PyPI release | 2026-11-05 |
+| PyPI provenance | PyPI reports no provenance for files in this release |
+| Installed package license metadata | `License: None`; no License classifiers in wheel metadata |
+| Wheel SHA-256 | Not captured in run #8; must be captured before any adoption decision |
 
-Candidate is **not approved** by this document. Record the exact package name/version, wheel filename, SHA-256, source URL, publisher/provenance evidence, SQLCipher version and license before deciding.
+The `sqlcipher3` upstream repository exposes a Zlib license for its binding project. That fact alone does not establish the complete licensing and notice set for the bundled SQLCipher binary and its integrated components. SQLCipher Community Edition has a separate BSD-style notice and attribution requirement. Review the exact wheel contents and all bundled notices before redistribution.
 
-## Windows test procedure
+## Verified technical checks
 
-From the repository root in PowerShell:
+GitHub Actions run #8 completed successfully on 2026-11-07. Its job log reports:
 
-```powershell
-uv python install 3.13
-uv venv
-uv pip install --python .venv\Scripts\python.exe sqlcipher3
-uv run --no-sync python tools/sqlcipher_probe.py
-```
+- CPython 3.13 / Windows runner environment installed successfully.
+- `sqlcipher3==0.6.5` installed successfully.
+- SQLCipher version reported as `4.20.0 community`.
+- Encrypted database create/write/close/reopen: PASS.
+- Plaintext SQLite header check: PASS.
+- Wrong-key rejection: PASS (expected decryption/HMAC failure was emitted in the test log).
+- FTS5 create/query: PASS.
+- WAL mode: PASS.
 
-For a reproducible test, replace the unpinned candidate install with the exact version and wheel/hash recorded in the decision register. Do not add the candidate to project dependencies until the review passes.
+This proves technical compatibility for the tested CI environment and artifact selection. It does not prove wheel provenance, complete licensing, long-term maintenance suitability, or production security.
 
-## Required checks
+## Provenance and license review
 
-- [ ] CPython 3.13 x64 on Windows 11 confirmed.
-- [ ] A compatible wheel is available; no undocumented local compiler or DLL workaround.
-- [ ] Wheel filename, SHA-256, source and publisher/provenance recorded.
-- [ ] Package and bundled SQLCipher license terms reviewed and recorded.
-- [ ] Import succeeds and SQLCipher version is reported.
-- [ ] Encrypted database create/write/close/reopen succeeds.
-- [ ] Database file does not begin with the plaintext SQLite header.
-- [ ] Wrong key is rejected on first database read.
-- [ ] FTS5 virtual table creation and query succeed.
-- [ ] WAL mode is available and reported.
-- [ ] Result is reproducible from a clean Windows environment.
+The PyPI release page reports that no files in version 0.6.5 have provenance attestations. The CI log confirms that the installed distribution metadata contains no `License` field and no license classifiers. The upstream source repository's Zlib license and SQLCipher Community Edition's BSD-style license must be assessed together with all bundled dependencies/notices.
 
-## Go / no-go rule
+**Decision: NO-GO for accepting `sqlcipher3==0.6.5` as a Ved-AI runtime dependency at this time.** Do not add it to `pyproject.toml` or `uv.lock`.
 
-**GO to M2 candidate selection** only if all checks pass and the license/provenance review is acceptable.
+This is not a finding that the software is necessarily unlawful or technically unsuitable. It means the required artifact provenance and complete redistribution notice evidence have not been established to the project's adoption standard.
 
-**NO-GO** if the wheel is missing/incompatible, requires undocumented native setup, lacks acceptable licensing/provenance, or any functional check fails. Record the evidence and evaluate a documented alternative; do not silently fall back to standard SQLite because it does not provide the required encryption-at-rest.
+## Fallback path
+
+For the next SQLCipher candidate evaluation, prefer a reproducible source-build route using a pinned upstream source revision and verified SQLCipher Community Edition source, with:
+- exact source revision and source archive hash recorded;
+- reproducible Windows x64 / CPython 3.13 build instructions and CI;
+- complete SQLCipher and third-party license/notice inventory;
+- generated wheel SHA-256 recorded;
+- the same functional probe rerun against the resulting artifact.
+
+Do not silently fall back to standard SQLite because it does not provide the required encryption-at-rest. The source-build fallback is a candidate path, not an approved dependency.
+
+## Required follow-up checklist
+
+- [x] CPython 3.13 Windows x64 CI environment completed.
+- [x] Compatible CPython 3.13 Windows x86-64 wheel was selected and installed in CI.
+- [x] Import succeeds and SQLCipher version is reported.
+- [x] Encrypted database create/write/close/reopen succeeds.
+- [x] Database file does not begin with the plaintext SQLite header.
+- [x] Wrong key is rejected on first database read.
+- [x] FTS5 virtual table creation and query succeed.
+- [x] WAL mode is available and reported.
+- [ ] Exact wheel SHA-256 captured and retained.
+- [ ] Complete bundled license and notice inventory reviewed.
+- [ ] Artifact provenance/build origin independently verified or source-build fallback completed.
+- [ ] Project owner accepts a candidate for runtime use after evidence review.
 
 ## Result record
 
 | Field | Result |
 |---|---|
-| Test date / operator | Pending |
-| Windows build / architecture | Pending |
-| Python version / architecture | Pending |
-| Package / version | Pending |
-| Wheel filename / SHA-256 | Pending |
-| SQLCipher version | Pending |
-| License review | Pending |
-| FTS5 / WAL | Pending |
-| Encrypted round-trip | Pending |
-| Wrong-key rejection | Pending |
-| Decision | NOT RUN |
+| Test date / operator | 2026-11-07 / GitHub Actions |
+| Windows build / architecture | `windows-latest` / x86-64 runner |
+| Python version / architecture | CPython 3.13 / x64 |
+| Package / version | `sqlcipher3==0.6.5` |
+| Wheel filename | `sqlcipher3-0.6.5-cp313-cp313-win_amd64.whl` (selected by pip-compatible resolver) |
+| Wheel SHA-256 | Not captured |
+| SQLCipher version | 4.20.0 community |
+| License metadata | Missing in installed distribution metadata |
+| PyPI provenance | None reported for release files |
+| FTS5 / WAL | PASS |
+| Encrypted round-trip | PASS |
+| Wrong-key rejection | PASS |
+| Technical result | PASS |
+| Candidate adoption decision | NO-GO pending provenance and license evidence |
+| Fallback | Reproducible source-build candidate evaluation |
