@@ -2,45 +2,41 @@
 
 **Repository:** `Aditya-Rajput522/Ved-AI`  
 **Default branch:** `main`  
-**Visibility:** Private  
+**Visibility:** Private — owner decision confirmed 2026-11-07  
 **Record date:** 2026-11-07
 
 ## Verified repository state
 
 - The GitHub integration can read and write repository content and reports owner-level repository permissions.
 - Pull request #1 is open as a draft and targets `main`.
-- GitHub Actions CI run #8 completed successfully.
-- The repository is private.
+- Windows CI run #17 completed successfully for commit `fe6aaec`.
+- The repository remains private.
 - Reading the classic branch-protection endpoint through the connected GitHub App returned HTTP 403 (resource not accessible by integration).
 - Reading repository rulesets returned HTTP 403 stating that GitHub Pro or a public repository is required to enable this feature for this private repository.
 - No releases/tags were returned by the repository releases endpoint.
 
-## Governance decision and limitation
+## Owner decision — interim governance
 
-Server-enforced branch protection/rulesets are not currently available through the connected integration. GitHub's rulesets endpoint explicitly reports the plan/visibility restriction. Do not claim that `main` is protected.
+The owner explicitly chose to **keep Ved-AI private on the current GitHub plan**. Do not change repository visibility or upgrade the plan without a new explicit owner decision.
 
-For a private repository on the current plan, use the documented manual workflow until the owner chooses whether to upgrade the GitHub plan or change repository visibility. Do not make the private repository public without explicit owner approval.
+Until server-enforced branch protection is available, apply these manual controls:
 
-## Required owner action
+1. All implementation work goes through a feature branch and pull request targeting `main`.
+2. CI must pass on the exact PR head commit before merge.
+3. The repository owner performs and records a self-review of the complete diff, architecture/security implications, test evidence and dependency/license changes.
+4. Do not push implementation changes directly to `main`.
+5. Do not merge a draft PR or any PR with failing/pending required checks.
+6. Keep force-pushes and branch deletion off-limits as an operating rule; this is a documented manual rule, not a server-enforced setting.
+7. Revisit enforced rulesets only if the plan changes or GitHub enables them for this repository.
 
-Choose one:
-1. Keep the repository private on the current plan and use feature branches, pull requests, green CI, and explicit owner self-review as the interim control; or
-2. Upgrade the GitHub plan to one that supports rulesets/branch protection for private repositories, then configure protection for `main`.
+## Issue labels
 
-If branch protection becomes available, configure:
-- Require a pull request before merging.
-- Require the Windows / Python 3.13 baseline CI status check.
-- Block force pushes and branch deletion.
-- Do not require an approving review from the sole PR author; use owner self-review until another reviewer is available.
-
-## Labels
-
-Recommended label taxonomy is documented in `CONTRIBUTING.md`. Actual label creation/verification remains open because the connected integration does not expose a repository-label administration action.
+The label taxonomy is documented in `CONTRIBUTING.md`. The connected GitHub integration does not expose a repository-label creation/list action, so actual label provisioning cannot be completed or verified from this workflow. This is an administrative convenience, not a blocker for the M0 source baseline; use consistent labels when available.
 
 ## Release/tag policy
 
 The semantic version tag and release checklist are documented in `CONTRIBUTING.md`. No release tags currently exist; no release is required for M0.
 
-## M0 status
+## M0 governance status
 
-Governance conventions are documented, but server-enforced branch protection and actual issue-label provisioning are not verified. This record does not mark those controls as completed.
+<ins>Interim governance decision recorded and accepted.</ins> Server-enforced branch protection is unavailable on the current private-repository plan; manual PR, green CI and owner self-review controls are the approved interim approach. Actual issue-label provisioning remains unverified and non-blocking.
