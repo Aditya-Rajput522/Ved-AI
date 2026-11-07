@@ -70,9 +70,7 @@ def main() -> int:
             reopened = sqlcipher.connect(str(database_path))
             try:
                 reopened.execute(key_pragma)
-                reopened_value = reopened.execute(
-                    "SELECT value FROM probe WHERE id = 1"
-                ).fetchone()
+                reopened_value = reopened.execute("SELECT value FROM probe WHERE id = 1").fetchone()
                 if reopened_value != ("ved-ai-m0",):
                     raise RuntimeError("Reopening encrypted database failed")
             finally:
