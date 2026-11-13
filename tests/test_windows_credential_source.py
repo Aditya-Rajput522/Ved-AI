@@ -13,10 +13,17 @@ HERMES_ROOT = Path(r"D:\Ved-AI\hermes-agent")
 if str(HERMES_ROOT) not in sys.path:
     sys.path.insert(0, str(HERMES_ROOT))
 
-from agent.secret_sources import windows_credential as wc  # noqa: E402
+try:
+    from agent.secret_sources import windows_credential as wc  # noqa: E402
+except ImportError:
+    wc = None
 
 
 def test_windows_source_resolves_mapping_without_logging_secret(monkeypatch):
+    if wc is None:
+        if pytest:
+            pytest.skip("hermes-agent not available")
+        return
     secret = "nvapi-test-secret"
     monkeypatch.setattr(wc, "_is_windows", lambda: True)
     monkeypatch.setattr(
@@ -30,6 +37,10 @@ def test_windows_source_resolves_mapping_without_logging_secret(monkeypatch):
 
 
 def test_windows_source_missing_credential_is_nonfatal(monkeypatch):
+    if wc is None:
+        if pytest:
+            pytest.skip("hermes-agent not available")
+        return
     monkeypatch.setattr(wc, "_is_windows", lambda: True)
     monkeypatch.setattr(wc, "read_generic_credential", lambda target: None)
     result = wc.WindowsCredentialSource().fetch(
@@ -40,6 +51,10 @@ def test_windows_source_missing_credential_is_nonfatal(monkeypatch):
 
 
 def test_migration_status_does_not_echo_secret(monkeypatch, capsys):
+    if wc is None:
+        if pytest:
+            pytest.skip("hermes-agent not available")
+        return
     path = Path(__file__).parents[1] / "tools" / "store_windows_nvidia_credential.py"
     spec = importlib.util.spec_from_file_location("ved_ai_migrate_credential", path)
     migrate = importlib.util.module_from_spec(spec)
