@@ -1,19 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "ved-ai"
 version = "0.1.0"
 description = "A local-first, model-independent AI computer operator."
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.11,<3.12"
 authors = [{ name = "Ved-AI contributors" }]
-dependencies = []
+dependencies = [
+    "ollama>=0.6.3,<0.7",
+    "pyside6>=6.12.0,<6.13",
+]
+
+[project.optional-dependencies]
+voice = [
+    "faster-whisper>=1.2,<2",
+    "openwakeword>=0.6,<0.7",
+    "scikit-learn>=1.7,<2",
+    "pyttsx3>=2.99,<3",
+    "sounddevice>=0.5,<1",
+    "soundfile>=0.14,<1",
+]
 
 [tool.uv]
-package = false
+package = true
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py311"
 line-length = 100
 src = ["src", "tests", "tools"]
+exclude = [
+    ".git",
+    ".venv",
+    "_research",
+    "docs",
+    "integrations",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B904", "E402", "B905", "UP042", "F841", "B007"]

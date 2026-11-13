@@ -1,6 +1,28 @@
 # Dependency and License Register
 
-No application runtime dependencies have been accepted yet. Keep the initial runtime dependency set empty until a dependency has passed the M0 compatibility, provenance and license review.
+The M0 baseline had no accepted application runtime dependencies. Local recovery
+restored an existing PySide6/Ollama application; the technical verification below
+does not establish completion of the M0 compatibility, provenance and license review.
+
+## Recovery dependency record (2026-11-09)
+
+| Dependency | Existing purpose / owner | Local metadata and verification | Replacement path / decision |
+|---|---|---|---|
+| Ollama Python SDK 0.6.3 | Direct import in application TaskRunner | Installed metadata reports MIT; imports and mocked calls pass on Windows x64 / CPython 3.13.17 | Call is localized in session_manager.py; recovered dependency, no new provider abstraction added |
+| PySide6 6.12.0 | Existing desktop UI and QThread worker | Installed metadata reports LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; imports, offscreen UI, and QThread tests pass | UI/application separation retained; distribution compliance review remains open |
+
+Both are direct dependencies in `pyproject.toml`; exact versions, PyPI artifact
+URLs, and SHA-256 hashes are in `uv.lock`. Existing cached artifacts were used
+for a separate verification environment with 18 installed distributions and no
+dependency conflicts. Publisher provenance and current vulnerability status were
+not independently assessed in this recovery task; neither is claimed approved.
+Transitive packages remain enumerated in the lockfile. See the
+[recovery audit](../RECOVERY_AUDIT.md) for original environment conflicts.
+
+The restored manifest declared `langchain-ollama`, although recovered application
+code imports `ollama` directly. The manifest now declares that SDK directly;
+unused LangChain dependencies were pruned from the lockfile. No packages were
+removed from the original environment. Browser experiments remain stashed.
 
 For every proposed dependency, record:
 

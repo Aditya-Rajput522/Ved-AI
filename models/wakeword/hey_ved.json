@@ -1,0 +1,8 @@
+{
+  "wake_phrase": "Hey Ved",
+  "engine": "openwakeword",
+  "inference_framework": "onnx",
+  "sample_rate": 16000,
+  "threshold": 0.8,
+  "training": "local synthetic bootstrap; validate with real speakers before deployment"
+}

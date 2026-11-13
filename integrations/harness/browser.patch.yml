@@ -1,0 +1,16 @@
+﻿- insert:
+    - id: mcp-browser
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: browser
+        transport: stdio
+        command: node
+        args:
+          - 'D:/Ved-AI/Ved-AI/integrations/browser/browserbase_playwright_mcp.mjs'
+        cwd: 'D:/Ved-AI/Ved-AI'
+        toolCallTimeoutMs: 90000
+        failOnStartupError: true
+        env:
+          VED_AI_HARNESS_ROOT: 'D:/Ved-AI/harness-standalone'
+          BROWSERBASE_API_KEY: !!js process.env.BROWSERBASE_API_KEY
+          BROWSERBASE_PROJECT_ID: !!js process.env.BROWSERBASE_PROJECT_ID

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   baseline:
-    name: Windows 11 / Python 3.13 baseline
+    name: Windows 11 / Python 3.11 baseline
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -24,7 +24,7 @@ jobs:
           enable-cache: true
 
       - name: Install Python
-        run: uv python install 3.13
+        run: uv python install 3.11
 
       - name: Sync locked environment
         run: uv sync --locked --no-dev

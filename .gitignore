@@ -26,3 +26,31 @@ secrets/
 build/
 dist/
 *.egg-info/
+
+# Runtime logs, process identifiers, and temporary files
+logs/
+*.log
+*.pid
+*.tmp
+
+# Browser automation session logs and page snapshots
+.playwright-mcp/
+
+# Local audio recordings and temporary diagnostic dumps
+*.wav
+*.mp3
+*.npy
+
+# Editor and repair backups
+backups/
+*.bak
+*.backup-*
+
+# System and accidental command artifacts
+%SystemDrive%/
+ktop_integration_context.txt
+tore*
+
+# Historical migration raw transcripts (contain private session credentials)
+docs/gemini_migration/codex_sessions/transcripts/
+
