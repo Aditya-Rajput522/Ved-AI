@@ -1,0 +1,15 @@
+[submodule "_research/voice/EVA"]
+	path = _research/voice/EVA
+	url = https://github.com/FahadiF/Edge-Voice-Assistant.git
+[submodule "_research/voice/Faster-Whisper"]
+	path = _research/voice/Faster-Whisper
+	url = https://github.com/SYSTRAN/faster-whisper.git
+[submodule "_research/voice/Local-Voice-Studio"]
+	path = _research/voice/Local-Voice-Studio
+	url = https://github.com/Nikhi00718/offline-first-voice-assistant.git
+[submodule "_research/voice/Piper-TTS"]
+	path = _research/voice/Piper-TTS
+	url = https://github.com/OHF-Voice/piper1-gpl.git
+[submodule "_research/voice/Silero-VAD"]
+	path = _research/voice/Silero-VAD
+	url = https://github.com/snakers4/silero-vad.git

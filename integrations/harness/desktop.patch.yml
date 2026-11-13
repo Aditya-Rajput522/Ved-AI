@@ -1,0 +1,12 @@
+﻿- insert:
+    - id: mcp-desktop
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: desktop
+        transport: stdio
+        command: 'D:/Ved-AI/Ved-AI/.venv/Scripts/python.exe'
+        args:
+          - 'D:/Ved-AI/Ved-AI/integrations/desktop/desktop_mcp.py'
+        cwd: 'D:/Ved-AI/Ved-AI'
+        toolCallTimeoutMs: 60000
+        failOnStartupError: true

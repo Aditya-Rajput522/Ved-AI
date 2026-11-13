@@ -1,0 +1,23 @@
+{
+  "package": "VED-AI Antigravity Handover",
+  "snapshot": "2026-11-12",
+  "requested_documents": [
+    "COMPLETE_CHATGPT_PROJECT_HISTORY.md",
+    "MASTER_PROJECT_CONTEXT.md",
+    "COMPLETE_DEVELOPMENT_TIMELINE.md",
+    "MASTER_ARCHITECTURE.md",
+    "IMPLEMENTATION_STATUS.md",
+    "DEBUGGING_AND_ERROR_HISTORY.md",
+    "TECHNICAL_DECISIONS.md",
+    "INTEGRATION_HISTORY.md",
+    "PENDING_TASKS.md",
+    "ANTIGRAVITY_HANDOVER.md"
+  ],
+  "conversation_count": "Exact total unavailable; nine named workstreams represented in accessible summaries.",
+  "not_recovered": [
+    "Complete ChatGPT conversations.json/raw turns",
+    "CODEX_HISTORY.zip bytes and raw sessions",
+    "Full Cloud Browser Agent screenshots and command/CDP transcript",
+    "Live GitHub/Windows filesystem at this ChatGPT runtime"
+  ]
+}
