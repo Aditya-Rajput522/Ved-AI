@@ -2,23 +2,20 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
-import time
-import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from PySide6.QtCore import QCoreApplication
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QCoreApplication, QTimer
 
 from ved_ai.application.session_manager import SessionManager
 from ved_ai.infrastructure.hermes_runtime import HermesRuntime
 from ved_ai.infrastructure.voice import LocalSpeechRecognizer, VoiceAssistant, VoiceConfig
-from ved_ai.infrastructure.wake_word import OfflineWakeWordDetector
-from ved_ai.infrastructure.wake_word import WakeWordService
+from ved_ai.infrastructure.wake_word import OfflineWakeWordDetector, WakeWordService
 
 
 def main() -> int:

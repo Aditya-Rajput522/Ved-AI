@@ -1,6 +1,7 @@
 """Comprehensive microphone capture test across all Realtek endpoints."""
-import sounddevice as sd
+
 import numpy as np
+import sounddevice as sd
 
 print("=== COMPREHENSIVE MICROPHONE CAPTURE TEST ===")
 print()
@@ -25,25 +26,37 @@ for idx, info, api_name in realtek_mics:
     native_rate = int(info["default_samplerate"])
     channels = 1
     is_wasapi = "wasapi" in api_name.lower()
-    extra = sd.WasapiSettings(exclusive=False) if (is_wasapi and hasattr(sd, "WasapiSettings")) else None
+    extra = (
+        sd.WasapiSettings(exclusive=False)
+        if (is_wasapi and hasattr(sd, "WasapiSettings"))
+        else None
+    )
 
     try:
-        sd.check_input_settings(device=idx, samplerate=native_rate, channels=channels, extra_settings=extra)
+        sd.check_input_settings(
+            device=idx, samplerate=native_rate, channels=channels, extra_settings=extra
+        )
         print(f"Device {idx} [{api_name}] at {native_rate}Hz, {channels}ch:")
 
-        recording = sd.rec(int(native_rate * 2), samplerate=native_rate, channels=channels,
-                           device=idx, dtype="float32", extra_settings=extra)
+        recording = sd.rec(
+            int(native_rate * 2),
+            samplerate=native_rate,
+            channels=channels,
+            device=idx,
+            dtype="float32",
+            extra_settings=extra,
+        )
         sd.wait()
         flat = recording.reshape(-1)
 
-        rms = float(np.sqrt(np.mean(flat ** 2)))
+        rms = float(np.sqrt(np.mean(flat**2)))
         peak = float(np.max(np.abs(flat)))
         print(f"  rms={rms:.8f}  peak={peak:.8f}  min={flat.min():.8f}  max={flat.max():.8f}")
 
         if rms < 0.0001:
-            print(f"  WARNING: Very low RMS - capturing near-silence")
+            print("  WARNING: Very low RMS - capturing near-silence")
         else:
-            print(f"  OK: Significant audio level detected")
+            print("  OK: Significant audio level detected")
         print()
     except Exception as e:
         print(f"Device {idx} [{api_name}]: FAILED - {e}")
@@ -62,11 +75,16 @@ for idx, info in devices:
         native_rate = int(info["default_samplerate"])
         print(f"MME Device {idx}: {info['name']} at {native_rate}Hz")
         try:
-            recording = sd.rec(int(native_rate * 2), samplerate=native_rate, channels=1,
-                               device=idx, dtype="float32")
+            recording = sd.rec(
+                int(native_rate * 2),
+                samplerate=native_rate,
+                channels=1,
+                device=idx,
+                dtype="float32",
+            )
             sd.wait()
             flat = recording.reshape(-1)
-            rms = float(np.sqrt(np.mean(flat ** 2)))
+            rms = float(np.sqrt(np.mean(flat**2)))
             peak = float(np.max(np.abs(flat)))
             print(f"  rms={rms:.8f}  peak={peak:.8f}")
         except Exception as e:

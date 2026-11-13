@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import sys
 import tempfile
 from pathlib import Path
 
@@ -84,6 +82,7 @@ def get_sapi_voices():
     """Enumerate installed SAPI voice tokens."""
     try:
         import win32com.client
+
         speaker = win32com.client.Dispatch("SAPI.SpVoice")
         voices = speaker.GetVoices()
         return [voices.Item(i) for i in range(voices.Count)]
@@ -92,9 +91,12 @@ def get_sapi_voices():
         return []
 
 
-def synthesize_utterance_to_pcm(text: str, voice_token=None, rate: int = 0, volume: int = 100) -> np.ndarray | None:
+def synthesize_utterance_to_pcm(
+    text: str, voice_token=None, rate: int = 0, volume: int = 100
+) -> np.ndarray | None:
     """Synthesize text to 16kHz mono float32 PCM using Windows SAPI."""
     import win32com.client
+
     tmp_path = None
     try:
         speaker = win32com.client.Dispatch("SAPI.SpVoice")
@@ -135,7 +137,9 @@ def synthesize_utterance_to_pcm(text: str, voice_token=None, rate: int = 0, volu
                 pass
 
 
-def augment_and_frame(pcm: np.ndarray, rng: np.random.Generator, target_samples: int = 25600) -> np.ndarray:
+def augment_and_frame(
+    pcm: np.ndarray, rng: np.random.Generator, target_samples: int = 25600
+) -> np.ndarray:
     """Pad, shift, scale gain, and inject acoustic noise to fit 25,600 samples (1.6s)."""
     # 1. Gain variation (0.6x to 1.3x)
     gain = float(rng.uniform(0.65, 1.25))
@@ -161,7 +165,9 @@ def augment_and_frame(pcm: np.ndarray, rng: np.random.Generator, target_samples:
     return output
 
 
-def generate_dataset(output_dir: Path, target_positives: int = 250, target_negatives: int = 800) -> dict:
+def generate_dataset(
+    output_dir: Path, target_positives: int = 250, target_negatives: int = 800
+) -> dict:
     """Generate complete positive and negative synthetic dataset for LOQ."""
     rng = np.random.default_rng(20261112)
     pos_dir = output_dir / "positive"
@@ -271,7 +277,9 @@ def generate_dataset(output_dir: Path, target_positives: int = 250, target_negat
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Synthesize LOQ wake-word audio dataset using Windows SAPI.")
+    parser = argparse.ArgumentParser(
+        description="Synthesize LOQ wake-word audio dataset using Windows SAPI."
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -282,8 +290,12 @@ def main() -> int:
     parser.add_argument("--negatives", type=int, default=800, help="Target negative clip count.")
     args = parser.parse_args()
 
-    manifest = generate_dataset(args.output_dir, target_positives=args.positives, target_negatives=args.negatives)
-    print(f"[Complete] Positive clips: {manifest['positive_count']}, Negative clips: {manifest['negative_count']}")
+    manifest = generate_dataset(
+        args.output_dir, target_positives=args.positives, target_negatives=args.negatives
+    )
+    print(
+        f"[Complete] Positive clips: {manifest['positive_count']}, Negative clips: {manifest['negative_count']}"
+    )
     return 0
 
 

@@ -7,10 +7,10 @@ altering the active Hermes session. Heavy audio packages are optional and import
 
 from __future__ import annotations
 
-import threading
 import os
-import subprocess
 import queue
+import subprocess
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -91,7 +91,9 @@ class LocalSpeechRecognizer:
             vad_filter=True,
             vad_parameters={"min_silence_duration_ms": int(self.config.silence_seconds * 1000)},
         )
-        return " ".join(segment.text.strip() for segment in segments if segment.text.strip()).strip()
+        return " ".join(
+            segment.text.strip() for segment in segments if segment.text.strip()
+        ).strip()
 
     @staticmethod
     def _decode_audio_with_pyav(audio: Path):
@@ -166,6 +168,7 @@ class LocalSpeechRecognizer:
         handle.close()
         try:
             import soundfile as sf
+
             sf.write(path, samples, 16_000)
             return self.transcribe_file(path)
         finally:
@@ -223,10 +226,17 @@ class LocalSpeechRecognizer:
                 return (
                     bool(info.get("max_input_channels"))
                     and input_host_priority(info) < 99
-                    and not any(token in name for token in (
-                        "stereo mix", "pc speaker", "sound mapper", "primary sound",
-                        "speaker", "output",
-                    ))
+                    and not any(
+                        token in name
+                        for token in (
+                            "stereo mix",
+                            "pc speaker",
+                            "sound mapper",
+                            "primary sound",
+                            "speaker",
+                            "output",
+                        )
+                    )
                 )
 
             # Device indices and the Windows default endpoint are not stable.
@@ -240,13 +250,17 @@ class LocalSpeechRecognizer:
                 return bool(preferred_name and preferred_name in name)
 
             candidates = [index for index, info in devices if usable_input(index)]
-            candidates.sort(key=lambda index: (
-                0 if preferred_identity(by_index[index]) else 1,
-                input_host_priority(by_index[index]),
-                0 if "microphone" in str(by_index[index].get("name", "")).casefold() else 1,
-                0 if index in (self._active_input_device, self.config.input_device, default_input) else 1,
-                index,
-            ))
+            candidates.sort(
+                key=lambda index: (
+                    0 if preferred_identity(by_index[index]) else 1,
+                    input_host_priority(by_index[index]),
+                    0 if "microphone" in str(by_index[index].get("name", "")).casefold() else 1,
+                    0
+                    if index in (self._active_input_device, self.config.input_device, default_input)
+                    else 1,
+                    index,
+                )
+            )
             samples = None
             sample_rate = self.config.capture_rate
             last_error = None
@@ -256,7 +270,11 @@ class LocalSpeechRecognizer:
                 if not info["max_input_channels"]:
                     continue
                 is_wasapi = "wasapi" in host_name(info).casefold()
-                extra = sd.WasapiSettings(exclusive=False) if (is_wasapi and hasattr(sd, "WasapiSettings")) else None
+                extra = (
+                    sd.WasapiSettings(exclusive=False)
+                    if (is_wasapi and hasattr(sd, "WasapiSettings"))
+                    else None
+                )
                 native_rate = int(round(float(info.get("default_samplerate", 0) or 0)))
                 rates = []
                 if native_rate > 0:
@@ -270,13 +288,20 @@ class LocalSpeechRecognizer:
                     for channels in channels_to_try:
                         try:
                             sd.check_input_settings(
-                                device=device, samplerate=sample_rate,
-                                channels=channels, extra_settings=extra,
+                                device=device,
+                                samplerate=sample_rate,
+                                channels=channels,
+                                extra_settings=extra,
                             )
-                            capture_samples = max(1, int(round(frame_samples * sample_rate / target_rate)))
+                            capture_samples = max(
+                                1, int(round(frame_samples * sample_rate / target_rate))
+                            )
                             samples = sd.rec(
-                                int(capture_samples), samplerate=sample_rate,
-                                channels=channels, device=device, dtype="float32",
+                                int(capture_samples),
+                                samplerate=sample_rate,
+                                channels=channels,
+                                device=device,
+                                dtype="float32",
                                 extra_settings=extra,
                             )
                             sd.wait()
@@ -311,8 +336,10 @@ class LocalSpeechRecognizer:
                 if samples is not None:
                     break
             if samples is None:
-                self.last_capture_error = "; ".join(attempt_errors[-12:]) if attempt_errors else (
-                    str(last_error) if last_error else "no input devices"
+                self.last_capture_error = (
+                    "; ".join(attempt_errors[-12:])
+                    if attempt_errors
+                    else (str(last_error) if last_error else "no input devices")
                 )
                 if last_error is not None:
                     raise VoiceUnavailable(
@@ -372,7 +399,9 @@ class LocalSpeechSynthesizer:
         try:
             import pyttsx3
         except ImportError as exc:
-            raise VoiceUnavailable("Local speech synthesis requires the optional pyttsx3 package.") from exc
+            raise VoiceUnavailable(
+                "Local speech synthesis requires the optional pyttsx3 package."
+            ) from exc
         try:
             self._engine = pyttsx3.init()
         except Exception:
@@ -489,7 +518,11 @@ class LocalSpeechSynthesizer:
         # the same lock so shutdown cannot join that short startup window.
         with self._worker_lock:
             worker = self._worker
-        if worker is not None and worker is not threading.current_thread() and worker.ident is not None:
+        if (
+            worker is not None
+            and worker is not threading.current_thread()
+            and worker.ident is not None
+        ):
             worker.join(timeout)
 
 
@@ -524,7 +557,8 @@ class VoiceAssistant:
             print(f"[Ved-AI] Faster-Whisper transcription failed: {error}", flush=True)
             raise
         print(
-            f"[Ved-AI] Faster-Whisper transcription: {text!r}" if text
+            f"[Ved-AI] Faster-Whisper transcription: {text!r}"
+            if text
             else "[Ved-AI] Faster-Whisper transcription: <empty>",
             flush=True,
         )
@@ -586,7 +620,9 @@ class VoiceAssistant:
 
     @property
     def is_speaking(self) -> bool:
-        return self._response_pending.is_set() or bool(getattr(self.synthesizer, "is_speaking", False))
+        return self._response_pending.is_set() or bool(
+            getattr(self.synthesizer, "is_speaking", False)
+        )
 
     @property
     def response_generation(self) -> int:

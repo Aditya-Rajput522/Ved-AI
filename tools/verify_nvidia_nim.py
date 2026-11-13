@@ -11,11 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
-from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
-
 
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
@@ -29,6 +26,7 @@ def user_env(name: str) -> str:
         return ""
     try:
         import winreg
+
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
             value, _ = winreg.QueryValueEx(key, name)
         return str(value).strip()
@@ -64,7 +62,10 @@ def summarize_response(payload: dict) -> tuple[bool, str]:
     valid = isinstance(content, (str, list, type(None))) and (
         bool(str(content or "").strip()) or bool(tool_calls) or bool(finish)
     )
-    return valid, f"finish_reason={finish!r} content_type={type(content).__name__} content_length={len(content) if isinstance(content, str) else 0} tool_calls={len(tool_calls) if isinstance(tool_calls, list) else 1}"
+    return (
+        valid,
+        f"finish_reason={finish!r} content_type={type(content).__name__} content_length={len(content) if isinstance(content, str) else 0} tool_calls={len(tool_calls) if isinstance(tool_calls, list) else 1}",
+    )
 
 
 def request(base_url: str, key: str, model: str, *, stream: bool) -> tuple[bool, str]:
@@ -78,7 +79,11 @@ def request(base_url: str, key: str, model: str, *, stream: bool) -> tuple[bool,
     req = Request(
         base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "Accept": "text/event-stream" if stream else "application/json"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream" if stream else "application/json",
+        },
         method="POST",
     )
     try:
@@ -123,7 +128,10 @@ def request(base_url: str, key: str, model: str, *, stream: bool) -> tuple[bool,
             if choice.get("finish_reason"):
                 finishes.append(choice["finish_reason"])
     valid = chunks > 0 and (bool("".join(text_parts).strip()) or tool_calls > 0 or bool(finishes))
-    return valid, f"stream_chunks={chunks} finish_reason={finishes[-1] if finishes else None!r} content_length={len(''.join(text_parts))} tool_calls={tool_calls}"
+    return (
+        valid,
+        f"stream_chunks={chunks} finish_reason={finishes[-1] if finishes else None!r} content_length={len(''.join(text_parts))} tool_calls={tool_calls}",
+    )
 
 
 def main() -> int:
@@ -136,7 +144,9 @@ def main() -> int:
         print("credential_present=False")
         return 2
     base_url = user_env("NVIDIA_BASE_URL") or DEFAULT_BASE_URL
-    print(f"credential_present=True credential_length={len(key)} base_url={base_url} model={args.model}")
+    print(
+        f"credential_present=True credential_length={len(key)} base_url={base_url} model={args.model}"
+    )
     ok, summary = request(base_url, key, args.model, stream=args.stream)
     print(f"request_ok={ok} {summary}")
     return 0 if ok else 1

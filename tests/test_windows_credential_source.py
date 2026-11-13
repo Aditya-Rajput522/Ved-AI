@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-import os
-import sys
 import importlib.util
+import sys
 from pathlib import Path
 
-import pytest
+try:
+    import pytest
+except ImportError:
+    pytest = None
 
 HERMES_ROOT = Path(r"D:\Ved-AI\hermes-agent")
 if str(HERMES_ROOT) not in sys.path:
@@ -17,9 +19,12 @@ from agent.secret_sources import windows_credential as wc  # noqa: E402
 def test_windows_source_resolves_mapping_without_logging_secret(monkeypatch):
     secret = "nvapi-test-secret"
     monkeypatch.setattr(wc, "_is_windows", lambda: True)
-    monkeypatch.setattr(wc, "read_generic_credential", lambda target: secret if target == "target" else None)
+    monkeypatch.setattr(
+        wc, "read_generic_credential", lambda target: secret if target == "target" else None
+    )
     result = wc.WindowsCredentialSource().fetch(
-        {"enabled": True, "mappings": {"NVIDIA_API_KEY": "target"}}, Path("."))
+        {"enabled": True, "mappings": {"NVIDIA_API_KEY": "target"}}, Path(".")
+    )
     assert result.secrets == {"NVIDIA_API_KEY": secret}
     assert secret not in repr(result.warnings)
 
@@ -28,7 +33,8 @@ def test_windows_source_missing_credential_is_nonfatal(monkeypatch):
     monkeypatch.setattr(wc, "_is_windows", lambda: True)
     monkeypatch.setattr(wc, "read_generic_credential", lambda target: None)
     result = wc.WindowsCredentialSource().fetch(
-        {"enabled": True, "mappings": {"NVIDIA_API_KEY": "missing"}}, Path("."))
+        {"enabled": True, "mappings": {"NVIDIA_API_KEY": "missing"}}, Path(".")
+    )
     assert result.ok
     assert result.secrets == {}
 

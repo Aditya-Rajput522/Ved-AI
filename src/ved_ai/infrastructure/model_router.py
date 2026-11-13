@@ -23,22 +23,56 @@ class ModelRouter:
     """
 
     _complex_markers = (
-        "debug", "implement", "refactor", "research", "analyze", "multi-step",
-        "complex", "document", "plan", "code", "deep", "compare",
+        "debug",
+        "implement",
+        "refactor",
+        "research",
+        "analyze",
+        "multi-step",
+        "complex",
+        "document",
+        "plan",
+        "code",
+        "deep",
+        "compare",
     )
     _local_markers = (
-        "simple", "summarize", "summary",
-        "what time", "close window", "local only", "offline",
+        "simple",
+        "summarize",
+        "summary",
+        "what time",
+        "close window",
+        "local only",
+        "offline",
     )
     # Desktop actions must reach Hermes because the installed Hermes CLI owns
     # the registered desktop MCP toolset.  Ollama is intentionally text-only.
     _desktop_markers = (
-        "open notepad", "open calculator", "open chrome", "open explorer",
-        "open paint", "open settings", "launch notepad", "launch calculator",
-        "launch chrome", "launch explorer", "launch paint", "launch settings",
-        "close notepad", "close calculator", "close chrome", "close explorer",
-        "close window", "active window", "switch application", "desktop",
-        "keyboard", "mouse", "click", "type into", "press key",
+        "open notepad",
+        "open calculator",
+        "open chrome",
+        "open explorer",
+        "open paint",
+        "open settings",
+        "launch notepad",
+        "launch calculator",
+        "launch chrome",
+        "launch explorer",
+        "launch paint",
+        "launch settings",
+        "close notepad",
+        "close calculator",
+        "close chrome",
+        "close explorer",
+        "close window",
+        "active window",
+        "switch application",
+        "desktop",
+        "keyboard",
+        "mouse",
+        "click",
+        "type into",
+        "press key",
     )
 
     def __init__(self, hermes, ollama, *, cloud_available=True, memory=None):
@@ -74,11 +108,18 @@ class ModelRouter:
         if self.memory is not None:
             matches = self.memory.search(instruction, limit=3)
             if matches:
-                context = "Relevant remembered context:\n" + "\n".join(
-                    f"- {item['key']}: {item['value']}" for item in matches
-                ) + "\n\nUser request: " + instruction
+                context = (
+                    "Relevant remembered context:\n"
+                    + "\n".join(f"- {item['key']}: {item['value']}" for item in matches)
+                    + "\n\nUser request: "
+                    + instruction
+                )
         # Desktop work is not safely degradable to a text-only model.
-        preferred = self.hermes if decision.provider == "hermes" and (self.cloud_available or desktop_request) else self.ollama
+        preferred = (
+            self.hermes
+            if decision.provider == "hermes" and (self.cloud_available or desktop_request)
+            else self.ollama
+        )
         fallback = self.ollama if preferred is self.hermes else self.hermes
         try:
             return _respond(preferred, context, cancelled, progress)

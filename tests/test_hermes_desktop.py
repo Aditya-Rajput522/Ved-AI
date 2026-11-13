@@ -22,9 +22,10 @@ class HermesDesktopLauncherTests(unittest.TestCase):
 
     def test_launch_passes_shared_home_without_replacing_legacy_sources(self):
         launcher = HermesDesktopLauncher(Path("C:/hermes"), Path("C:/data"), Path("C:/workspace"))
-        with patch.object(launcher, "command", return_value=["hermes.exe", "desktop"]), patch(
-            "ved_ai.infrastructure.hermes_desktop.subprocess.Popen"
-        ) as popen:
+        with (
+            patch.object(launcher, "command", return_value=["hermes.exe", "desktop"]),
+            patch("ved_ai.infrastructure.hermes_desktop.subprocess.Popen") as popen,
+        ):
             launcher.launch()
         self.assertEqual(popen.call_args.kwargs["env"]["HERMES_HOME"], str(Path("C:/data")))
 

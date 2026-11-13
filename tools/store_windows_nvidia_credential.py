@@ -2,6 +2,7 @@
 
 Only status metadata is printed; the secret is never echoed or logged.
 """
+
 from __future__ import annotations
 
 import os

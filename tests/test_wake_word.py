@@ -1,7 +1,7 @@
 import time
 
-from ved_ai.infrastructure.wake_word import WakeWordService
 from ved_ai.infrastructure.voice import VoiceUnavailable
+from ved_ai.infrastructure.wake_word import WakeWordService
 
 
 class Recognizer:
@@ -14,8 +14,10 @@ class Recognizer:
 
 class Assistant:
     recognizer = Recognizer()
+
     def __init__(self):
         self.calls = 0
+
     def submit_recording(self):
         self.calls += 1
 
@@ -91,8 +93,11 @@ def test_continuous_wake_scores_cannot_start_second_interaction():
     assistant = SlowAssistant()
     detector = AlwaysDetector()
     service = WakeWordService(
-        assistant, recognizer=assistant.recognizer, detector=detector,
-        poll_delay=0.001, rearm_delay=0.02,
+        assistant,
+        recognizer=assistant.recognizer,
+        detector=detector,
+        poll_delay=0.001,
+        rearm_delay=0.02,
     )
     assert service.start()
     time.sleep(0.015)
@@ -115,8 +120,11 @@ def test_wake_listener_waits_for_playback_before_rearming():
     assistant = PlaybackAssistant()
     detector = AlwaysDetector()
     service = WakeWordService(
-        assistant, recognizer=assistant.recognizer, detector=detector,
-        poll_delay=0.001, rearm_delay=0.01,
+        assistant,
+        recognizer=assistant.recognizer,
+        detector=detector,
+        poll_delay=0.001,
+        rearm_delay=0.01,
     )
     assert service.start()
     deadline = time.time() + 1
@@ -152,8 +160,11 @@ def test_wake_listener_rearms_after_response_even_if_runner_cleanup_lags():
     assistant = ResponseAssistant()
     detector = AlwaysDetector()
     service = WakeWordService(
-        assistant, recognizer=assistant.recognizer, detector=detector,
-        poll_delay=0.001, rearm_delay=0.001,
+        assistant,
+        recognizer=assistant.recognizer,
+        detector=detector,
+        poll_delay=0.001,
+        rearm_delay=0.001,
     )
     assert service.start()
     deadline = time.time() + 1
@@ -167,9 +178,11 @@ def test_microphone_errors_back_off_instead_of_hot_looping():
     class FailingRecognizer:
         def __init__(self):
             self.calls = 0
+
         def listen_audio_frame(self, **_kwargs):
             self.calls += 1
             raise VoiceUnavailable("device unavailable")
+
         def close(self):
             pass
 
@@ -199,8 +212,11 @@ def test_silent_pcm_cannot_activate_high_scoring_detector():
     assistant = Assistant()
     detector = AlwaysDetector()
     service = WakeWordService(
-        assistant, recognizer=SilentRecognizer(), detector=detector,
-        poll_delay=0.001, rearm_delay=0,
+        assistant,
+        recognizer=SilentRecognizer(),
+        detector=detector,
+        poll_delay=0.001,
+        rearm_delay=0,
     )
     assert service.start()
     time.sleep(0.05)
@@ -218,6 +234,7 @@ def test_wake_service_processes_trailing_audio_after_speech_energy():
 
     class SpeechThenSilenceRecognizer:
         config = Config()
+
         def __init__(self):
             # Frame 0: active speech (RMS ~ 0.02)
             # Frame 1+: trailing silence (RMS ~ 0.0)
@@ -249,8 +266,11 @@ def test_wake_service_processes_trailing_audio_after_speech_energy():
     recognizer = SpeechThenSilenceRecognizer()
     detector = DelayedTriggerDetector()
     service = WakeWordService(
-        assistant, recognizer=recognizer, detector=detector,
-        poll_delay=0.001, rearm_delay=0.1,
+        assistant,
+        recognizer=recognizer,
+        detector=detector,
+        poll_delay=0.001,
+        rearm_delay=0.1,
     )
     assert service.start()
     deadline = time.time() + 1.0
@@ -265,11 +285,13 @@ def test_wake_service_processes_trailing_audio_after_speech_energy():
 
 def test_wake_detector_preserves_chunk_peak_score():
     """Verify that detect() retains the peak score of any subframe within a chunk."""
-    import types
-    import sys
     import json
+    import sys
+    import types
     from pathlib import Path
+
     import numpy as np
+
     from ved_ai.infrastructure.wake_word import OfflineWakeWordDetector
 
     fixture_dir = Path("logs") / "wake-word-test-fixtures"
@@ -320,4 +342,3 @@ def test_wake_detector_preserves_chunk_peak_score():
             sys.modules.pop("openwakeword.model", None)
         model_path.unlink(missing_ok=True)
         model_path.with_suffix(".json").unlink(missing_ok=True)
-

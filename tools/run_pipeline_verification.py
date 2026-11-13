@@ -5,9 +5,10 @@ Audio Capture -> Faster-Whisper -> Hermes Gateway -> Desktop MCP -> UIA Verifica
 """
 
 import sys
-import time
 import tempfile
+import time
 from pathlib import Path
+
 import win32com.client
 from PySide6.QtCore import QCoreApplication
 
@@ -15,10 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from integrations.desktop.desktop_mcp import _application_open, close_application
+
 from ved_ai.application.session_manager import SessionManager
 from ved_ai.infrastructure.hermes_runtime import HermesRuntime
-from ved_ai.infrastructure.voice import LocalSpeechRecognizer, LocalSpeechSynthesizer, VoiceAssistant, VoiceConfig
-from integrations.desktop.desktop_mcp import _application_open, close_application
+from ved_ai.infrastructure.voice import (
+    LocalSpeechRecognizer,
+    LocalSpeechSynthesizer,
+    VoiceAssistant,
+)
+
 
 def main():
     app = QCoreApplication.instance() or QCoreApplication([])
@@ -93,7 +100,11 @@ def main():
 
         # Ensure previous task runner thread is completely finished before next cycle
         runner_wait_deadline = time.monotonic() + 10.0
-        while sessions._runner is not None and sessions._runner.isRunning() and time.monotonic() < runner_wait_deadline:
+        while (
+            sessions._runner is not None
+            and sessions._runner.isRunning()
+            and time.monotonic() < runner_wait_deadline
+        ):
             app.processEvents()
             time.sleep(0.2)
         if sessions._runner is not None and sessions._runner.isRunning():
@@ -118,6 +129,7 @@ def main():
     print(f"\nTotal: {passed_count} / {len(results)} PASSED")
 
     return 0 if passed_count == len(results) else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

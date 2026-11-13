@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import threading
 import json
+import threading
 import time
-from enum import Enum
 from collections import deque
+from enum import Enum
 from pathlib import Path
 
 
@@ -91,7 +91,17 @@ class InteractionState(str, Enum):
 
 
 class WakeWordService:
-    def __init__(self, assistant, recognizer=None, *, wake_phrase="hey ved", detector=None, poll_delay=0.05, rearm_delay=1.5, wake_frame_samples=12_800):
+    def __init__(
+        self,
+        assistant,
+        recognizer=None,
+        *,
+        wake_phrase="hey ved",
+        detector=None,
+        poll_delay=0.05,
+        rearm_delay=1.5,
+        wake_frame_samples=12_800,
+    ):
         self.assistant = assistant
         self.recognizer = recognizer or assistant.recognizer
         self.wake_phrase = " ".join(wake_phrase.casefold().split())
@@ -187,7 +197,9 @@ class WakeWordService:
             if self.state != InteractionState.IDLE_LISTENING or self._tts_active():
                 if self._tts_active():
                     self._set_state(InteractionState.SPEAKING_RESPONSE)
-                elif self.state == InteractionState.SPEAKING_RESPONSE and not self._session_active():
+                elif (
+                    self.state == InteractionState.SPEAKING_RESPONSE and not self._session_active()
+                ):
                     self._stop.wait(self.rearm_delay)
                     self._set_state(InteractionState.IDLE_LISTENING)
                     self._recent_audio_active_until = 0.0
@@ -213,25 +225,33 @@ class WakeWordService:
                     self._recent_audio_active_until = now + 1.6
                 audio_active = direct_active or (now < self._recent_audio_active_until)
                 detected = audio_active and (
-                    self.detector.detect(recording) if self.detector else (
-                        self.wake_phrase and self.wake_phrase in " ".join(recording.casefold().split())
+                    self.detector.detect(recording)
+                    if self.detector
+                    else (
+                        self.wake_phrase
+                        and self.wake_phrase in " ".join(recording.casefold().split())
                     )
                 )
                 self._capture_error_count = 0
                 if now - last_status >= 2.0:
                     try:
                         import numpy as np
-                        audio_level = float(np.sqrt(np.mean(np.asarray(recording, dtype=np.float32) ** 2)))
+
+                        audio_level = float(
+                            np.sqrt(np.mean(np.asarray(recording, dtype=np.float32) ** 2))
+                        )
                     except (TypeError, ValueError):
                         # Text and test/detector adapters need not expose PCM.
                         audio_level = "n/a"
                     score = getattr(self.detector, "last_score", None)
-                    formatted_level = f"{audio_level:.6f}" if isinstance(audio_level, float) else audio_level
+                    formatted_level = (
+                        f"{audio_level:.6f}" if isinstance(audio_level, float) else audio_level
+                    )
                     print(
                         f"[Ved-AI] Listening | mic_rms={formatted_level} | "
                         f"wake_score={score} | "
                         f"threshold={getattr(self.detector, 'threshold', 'n/a')}",
-                        flush=True
+                        flush=True,
                     )
                     last_status = now
 
@@ -265,7 +285,9 @@ class WakeWordService:
                 self._set_state(InteractionState.IDLE_LISTENING)
                 self.last_error = str(error)
                 transcription_error = getattr(self.assistant, "last_transcription_error", None)
-                detail = f"; transcription_error={transcription_error}" if transcription_error else ""
+                detail = (
+                    f"; transcription_error={transcription_error}" if transcription_error else ""
+                )
                 print(f"[Ved-AI] Wake service error: {error!r}{detail}", flush=True)
                 self._capture_error_count += 1
                 # Audio devices can disappear or be claimed by another host
@@ -279,7 +301,9 @@ class WakeWordService:
         while not self._stop.is_set():
             speaking = self._tts_active()
             running = self._session_active()
-            response_started = getattr(self.assistant, "response_generation", 0) > response_generation
+            response_started = (
+                getattr(self.assistant, "response_generation", 0) > response_generation
+            )
             if response_started and not speaking:
                 # Hermes may emit its final response just before its worker
                 # thread fully unwinds. The response/TTS lifecycle is the
@@ -308,4 +332,3 @@ class WakeWordService:
                     reset()
                 return
             self._stop.wait(self.poll_delay)
-

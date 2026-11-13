@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-
 
 _SECRET = re.compile(r"(?i)(api[_-]?key|token|password|secret|otp)\s*[:=]\s*\S+")
 
@@ -34,7 +33,7 @@ class MemoryStore:
     def save(self, key, value, category="general"):
         key = self._safe(key)
         value = self._safe(value)
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         with self._connect() as db:
             db.execute(
                 "INSERT INTO memories(key,value,category,updated_at) VALUES(?,?,?,?) "
@@ -44,7 +43,9 @@ class MemoryStore:
 
     def get(self, key):
         with self._connect() as db:
-            row = db.execute("SELECT key,value,category,updated_at FROM memories WHERE key=?", (key,)).fetchone()
+            row = db.execute(
+                "SELECT key,value,category,updated_at FROM memories WHERE key=?", (key,)
+            ).fetchone()
         return dict(zip(("key", "value", "category", "updated_at"), row)) if row else None
 
     def search(self, query, limit=10):
@@ -59,4 +60,3 @@ class MemoryStore:
     def delete(self, key):
         with self._connect() as db:
             return db.execute("DELETE FROM memories WHERE key=?", (key,)).rowcount > 0
-

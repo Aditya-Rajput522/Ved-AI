@@ -10,14 +10,18 @@ class FallbackRuntimeTests(unittest.TestCase):
     def test_primary_is_preferred(self):
         primary, fallback = Mock(), Mock()
         primary.respond.return_value = "cloud"
-        self.assertEqual(FallbackRuntime(primary, fallback).respond("hi", threading.Event()), "cloud")
+        self.assertEqual(
+            FallbackRuntime(primary, fallback).respond("hi", threading.Event()), "cloud"
+        )
         fallback.respond.assert_not_called()
 
     def test_local_fallback_is_used_after_primary_failure(self):
         primary, fallback = Mock(), Mock()
         primary.respond.side_effect = AgentRuntimeError("cloud unavailable")
         fallback.respond.return_value = "local"
-        self.assertEqual(FallbackRuntime(primary, fallback).respond("hi", threading.Event()), "local")
+        self.assertEqual(
+            FallbackRuntime(primary, fallback).respond("hi", threading.Event()), "local"
+        )
 
     def test_timeout_and_cancellation_do_not_switch_runtimes(self):
         for failure in (AgentCancelled(), AgentTimeout("timeout")):

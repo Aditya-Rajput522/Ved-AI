@@ -1,6 +1,5 @@
-
-import threading
 import inspect
+import threading
 
 from PySide6.QtCore import QObject, QThread, Signal
 
@@ -71,9 +70,7 @@ class SessionManager(QObject):
 
     def submit_instruction(self, instruction: str) -> bool:
         if self._runner is not None and self._runner.isRunning():
-            self.error_occurred.emit(
-                "A task is already running. Stop it before starting another."
-            )
+            self.error_occurred.emit("A task is already running. Stop it before starting another.")
             return False
 
         instruction = instruction.strip()

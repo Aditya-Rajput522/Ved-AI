@@ -1,4 +1,4 @@
-﻿"""Thin transport to the installed official Harness CLI, without provider logic."""
+"""Thin transport to the installed official Harness CLI, without provider logic."""
 
 import json
 import os
@@ -220,17 +220,23 @@ class HarnessRuntime:
                 raise AgentCancelled()
             self.desktop_debug_log.parent.mkdir(parents=True, exist_ok=True)
             self.desktop_debug_log.write_text(
-                "EXIT CODE: " + str(process.returncode) +
-                "\n\nSTDERR:\n" + (stderr or "") +
-                "\n\nSTDOUT:\n" + (stdout or ""),
-                encoding="utf-8"
+                "EXIT CODE: "
+                + str(process.returncode)
+                + "\n\nSTDERR:\n"
+                + (stderr or "")
+                + "\n\nSTDOUT:\n"
+                + (stdout or ""),
+                encoding="utf-8",
             )
             self.desktop_debug_log.parent.mkdir(parents=True, exist_ok=True)
             self.desktop_debug_log.write_text(
-                "EXIT CODE: " + str(process.returncode) +
-                "\n\nSTDERR:\n" + (stderr or "") +
-                "\n\nSTDOUT:\n" + (stdout or ""),
-                encoding="utf-8"
+                "EXIT CODE: "
+                + str(process.returncode)
+                + "\n\nSTDERR:\n"
+                + (stderr or "")
+                + "\n\nSTDOUT:\n"
+                + (stdout or ""),
+                encoding="utf-8",
             )
             return self._final_text(
                 stdout,
@@ -298,8 +304,3 @@ class HarnessRuntime:
         # Never forward provider diagnostics, raw prompts, credentials, or stderr.
         message = messages.get(code, "The Harness request failed or returned an empty response.")
         raise AgentRuntimeError("HARNESS_REQUEST: " + message)
-
-
-
-
-

@@ -77,12 +77,17 @@ def main() -> int:
     rng = np.random.default_rng(20261111)
     positive = clips(decode(args.positive), 96, rng)
     negative = np.concatenate(
-        [clips(decode(args.negative), 96, rng), rng.normal(0, 150, (96, len(positive[0]))).astype(np.int16)]
+        [
+            clips(decode(args.negative), 96, rng),
+            rng.normal(0, 150, (96, len(positive[0]))).astype(np.int16),
+        ]
     )
     audio = np.concatenate([positive, negative])
     labels = np.concatenate([np.ones(len(positive)), np.zeros(len(negative))]).astype(np.float32)
 
-    features = AudioFeatures(inference_framework="onnx", ncpu=1).embed_clips(audio, batch_size=16, ncpu=1)
+    features = AudioFeatures(inference_framework="onnx", ncpu=1).embed_clips(
+        audio, batch_size=16, ncpu=1
+    )
     x = torch.from_numpy(features).float()
     y = torch.from_numpy(labels).float()[:, None]
     model = Model(n_classes=1, input_shape=features.shape[1:])
@@ -110,7 +115,9 @@ def main() -> int:
         "threshold": 0.5,
         "training": "local synthetic bootstrap; validate with real speakers before deployment",
     }
-    args.output.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    args.output.with_suffix(".json").write_text(
+        json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+    )
     return 0
 
 

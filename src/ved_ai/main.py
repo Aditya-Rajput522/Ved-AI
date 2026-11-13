@@ -1,15 +1,15 @@
-import sys
 import os
+import sys
 
 from PySide6.QtWidgets import QApplication
 
 from ved_ai.application.session_manager import SessionManager
 from ved_ai.infrastructure.diagnostics import configure_diagnostics
-from ved_ai.infrastructure.hermes_runtime import HermesRuntime
-from ved_ai.infrastructure.ollama_runtime import OllamaRuntime
-from ved_ai.infrastructure.model_router import ModelRouter
-from ved_ai.infrastructure.memory import MemoryStore
 from ved_ai.infrastructure.hermes_desktop import HermesDesktopLauncher
+from ved_ai.infrastructure.hermes_runtime import HermesRuntime
+from ved_ai.infrastructure.memory import MemoryStore
+from ved_ai.infrastructure.model_router import ModelRouter
+from ved_ai.infrastructure.ollama_runtime import OllamaRuntime
 from ved_ai.ui.main_window import MainWindow
 
 

@@ -16,10 +16,12 @@ Pipeline tested:
 """
 
 from __future__ import annotations
+
 import sys
-import time
 import tempfile
+import time
 from pathlib import Path
+
 import numpy as np
 import soundfile as sf
 import win32com.client
@@ -29,11 +31,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from integrations.desktop.desktop_mcp import _application_open, close_application
+
 from ved_ai.application.session_manager import SessionManager
 from ved_ai.infrastructure.hermes_runtime import HermesRuntime
-from ved_ai.infrastructure.voice import LocalSpeechRecognizer, LocalSpeechSynthesizer, VoiceAssistant, VoiceConfig
-from ved_ai.infrastructure.wake_word import OfflineWakeWordDetector, WakeWordService, InteractionState
-from integrations.desktop.desktop_mcp import _application_open, close_application
+from ved_ai.infrastructure.voice import (
+    LocalSpeechRecognizer,
+    LocalSpeechSynthesizer,
+    VoiceAssistant,
+    VoiceConfig,
+)
+from ved_ai.infrastructure.wake_word import (
+    InteractionState,
+    OfflineWakeWordDetector,
+    WakeWordService,
+)
 
 
 def main():
@@ -101,7 +113,9 @@ def main():
 
     model_path = ROOT / "models" / "wakeword" / "hey_ved.onnx"
     detector = OfflineWakeWordDetector(model_path, threshold=0.27)
-    service = WakeWordService(assistant, recognizer=recognizer, detector=detector, poll_delay=0.01, rearm_delay=1.0)
+    service = WakeWordService(
+        assistant, recognizer=recognizer, detector=detector, poll_delay=0.01, rearm_delay=1.0
+    )
 
     print("[Setup] Starting WakeWordService...")
     service.start()
@@ -114,9 +128,11 @@ def main():
 
     # Also hook state changes directly so fast sub-millisecond transitions are never missed by polling
     orig_set_state = service._set_state
+
     def tracking_set_state(st):
         states_observed.append(st.value if hasattr(st, "value") else str(st))
         orig_set_state(st)
+
     service._set_state = tracking_set_state
 
     deadline = time.monotonic() + 60.0
@@ -130,7 +146,11 @@ def main():
             print("[Verification] Notepad window verified active and visible via UIA!")
 
         # Check for re-arm back to IDLE_LISTENING after execution
-        if notepad_verified and curr_state == InteractionState.IDLE_LISTENING and len(states_observed) > 3:
+        if (
+            notepad_verified
+            and curr_state == InteractionState.IDLE_LISTENING
+            and len(states_observed) > 3
+        ):
             rearmed = True
             print("[Lifecycle] Service cleanly re-armed back to IDLE_LISTENING!")
             break
@@ -158,11 +178,7 @@ def main():
     print(f"Service Re-armed: {rearmed}")
     print(f"Elapsed Time: {elapsed:.2f}s")
 
-    success = (
-        InteractionState.WAKE_DETECTED in states_observed
-        and notepad_verified
-        and rearmed
-    )
+    success = InteractionState.WAKE_DETECTED in states_observed and notepad_verified and rearmed
     print(f"\nFinal Verdict: {'PASSED' if success else 'FAILED'}")
     return 0 if success else 1
 

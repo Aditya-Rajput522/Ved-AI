@@ -29,8 +29,12 @@ class HermesDesktopLauncher:
                 "Install/build it with `hermes desktop`, then relaunch Ved-AI."
             )
         return [
-            str(self.launcher), "desktop", "--hermes-root", str(self.hermes_root),
-            "--cwd", str(self.workspace),
+            str(self.launcher),
+            "desktop",
+            "--hermes-root",
+            str(self.hermes_root),
+            "--cwd",
+            str(self.workspace),
         ]
 
     def launch(self) -> int:
@@ -38,6 +42,7 @@ class HermesDesktopLauncher:
         if os.name == "nt":
             try:
                 import winreg
+
                 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
                     for name in ("NVIDIA_API_KEY", "NVIDIA_BASE_URL"):
                         value, _ = winreg.QueryValueEx(key, name)

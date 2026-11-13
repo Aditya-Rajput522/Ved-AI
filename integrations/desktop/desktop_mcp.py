@@ -9,11 +9,36 @@ from tkinter import messagebox
 from pathlib import Path
 from datetime import datetime
 
-import pyautogui
-import pyperclip
-import win32gui
-from pywinauto import Desktop
-from mcp.server.mcpserver import MCPServer
+try:
+    import pyautogui
+    pyautogui.FAILSAFE = True
+    pyautogui.PAUSE = 0.15
+except ImportError:
+    pyautogui = None
+
+try:
+    import pyperclip
+except ImportError:
+    pyperclip = None
+
+try:
+    import win32gui
+except ImportError:
+    win32gui = None
+
+try:
+    from pywinauto import Desktop
+except ImportError:
+    Desktop = None
+
+try:
+    from mcp.server.mcpserver import MCPServer
+    mcp = MCPServer("Ved-AI Desktop Control Engine")
+except ImportError:
+    class _DummyMCP:
+        def tool(self):
+            return lambda func: func
+    mcp = _DummyMCP()
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "logs"
@@ -27,11 +52,6 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
 )
-
-pyautogui.FAILSAFE = True
-pyautogui.PAUSE = 0.15
-
-mcp = MCPServer("Ved-AI Desktop Control Engine")
 
 APP_ALLOWLIST = {
     "notepad": "notepad.exe",

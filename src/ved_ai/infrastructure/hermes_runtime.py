@@ -14,12 +14,31 @@ from ved_ai.domain.agent_runtime import AgentCancelled, AgentRuntimeError, Agent
 
 class HermesRuntime:
     _desktop_markers = (
-        "open notepad", "open calculator", "open chrome", "open explorer",
-        "open paint", "open settings", "launch notepad", "launch calculator",
-        "launch chrome", "launch explorer", "launch paint", "launch settings",
-        "close notepad", "close calculator", "close chrome", "close explorer",
-        "close window", "active window", "switch application", "desktop",
-        "keyboard", "mouse", "click", "type into", "press key",
+        "open notepad",
+        "open calculator",
+        "open chrome",
+        "open explorer",
+        "open paint",
+        "open settings",
+        "launch notepad",
+        "launch calculator",
+        "launch chrome",
+        "launch explorer",
+        "launch paint",
+        "launch settings",
+        "close notepad",
+        "close calculator",
+        "close chrome",
+        "close explorer",
+        "close window",
+        "active window",
+        "switch application",
+        "desktop",
+        "keyboard",
+        "mouse",
+        "click",
+        "type into",
+        "press key",
     )
 
     def __init__(self, hermes_root=None, hermes_home=None, workspace=None, timeout_seconds=120.0):
@@ -36,7 +55,9 @@ class HermesRuntime:
 
     @property
     def executable(self):
-        installed = sorted(self.hermes_home.glob("installs/*/environments/*/venv/Scripts/python.exe"))
+        installed = sorted(
+            self.hermes_home.glob("installs/*/environments/*/venv/Scripts/python.exe")
+        )
         return installed[-1] if installed else None
 
     def initialize(self):
@@ -63,6 +84,7 @@ class HermesRuntime:
             return None
         try:
             import winreg
+
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
                 value, _ = winreg.QueryValueEx(key, name)
             return str(value).strip() or None
@@ -87,7 +109,11 @@ class HermesRuntime:
     def _desktop_tool_contract(instruction: str) -> str:
         """Bind simple voice app commands to the named, registered MCP tool."""
         text = " ".join(str(instruction).split())
-        match = re.search(r"\b(open|launch|close)\s+(notepad|calculator|chrome|explorer|paint|settings)\b", text, re.I)
+        match = re.search(
+            r"\b(open|launch|close)\s+(notepad|calculator|chrome|explorer|paint|settings)\b",
+            text,
+            re.I,
+        )
         if not match:
             return instruction
         verb, app = match.group(1).casefold(), match.group(2).casefold()
@@ -109,11 +135,23 @@ class HermesRuntime:
         if isinstance(value, (dict, list)):
             value = json.dumps(value, ensure_ascii=False)
         text = str(value).casefold()
-        return any(marker in text for marker in (
-            "not allowlisted", "not found", "failed", "failure", "denied",
-            "timed out", "timeout", "invalid", "unavailable", "outside",
-            "permission error", "error:",
-        ))
+        return any(
+            marker in text
+            for marker in (
+                "not allowlisted",
+                "not found",
+                "failed",
+                "failure",
+                "denied",
+                "timed out",
+                "timeout",
+                "invalid",
+                "unavailable",
+                "outside",
+                "permission error",
+                "error:",
+            )
+        )
 
     @staticmethod
     def _final_text(stdout, exit_code, progress=None, require_tool_result=False):
@@ -144,7 +182,8 @@ class HermesRuntime:
                 elif event.get("type") == "text" and event.get("text"):
                     progress("Hermes is responding…")
         tool_results = [
-            event for event in events
+            event
+            for event in events
             if isinstance(event, dict) and event.get("type") == "tool_result"
         ]
         if require_tool_result and not tool_results:
@@ -153,24 +192,42 @@ class HermesRuntime:
             )
         if any(HermesRuntime._tool_result_is_failure(event) for event in tool_results):
             raise AgentRuntimeError("HERMES_TOOL: Desktop MCP execution failed.")
-        result = next((e for e in reversed(events) if isinstance(e, dict) and e.get("type") == "result"), None)
+        result = next(
+            (e for e in reversed(events) if isinstance(e, dict) and e.get("type") == "result"), None
+        )
         if not isinstance(result, dict):
             detail = f" ({non_json_lines[-1]})" if non_json_lines else ""
             raise AgentRuntimeError(f"HERMES_PROTOCOL: No final result was received{detail}.")
         text = result.get("text")
         if exit_code == 0 and isinstance(text, str) and text.strip() and not result.get("error"):
             return text.strip()
-        err_msg = result.get("error") or (non_json_lines[-1] if non_json_lines else "Hermes could not complete the request.")
+        err_msg = result.get("error") or (
+            non_json_lines[-1] if non_json_lines else "Hermes could not complete the request."
+        )
         raise AgentRuntimeError(f"HERMES_REQUEST: {err_msg}")
 
     def respond(self, instruction: str, cancelled: threading.Event, progress=None) -> str:
         self.initialize()
         if cancelled.is_set():
             raise AgentCancelled()
-        query = self._desktop_tool_contract(instruction) if self._is_desktop_instruction(instruction) else instruction
+        query = (
+            self._desktop_tool_contract(instruction)
+            if self._is_desktop_instruction(instruction)
+            else instruction
+        )
         command = [
-            *([str(self.executable), str(self.launcher)] if self.executable else [sys.executable, str(self.launcher)]),
-            "--query", query, "--output_format", "stream-json", "--quiet", "--in", str(self.workspace),
+            *(
+                [str(self.executable), str(self.launcher)]
+                if self.executable
+                else [sys.executable, str(self.launcher)]
+            ),
+            "--query",
+            query,
+            "--output_format",
+            "stream-json",
+            "--quiet",
+            "--in",
+            str(self.workspace),
         ]
         # Do not pass ``--toolsets desktop`` here. ``desktop`` is the MCP
         # server name, not a Hermes toolset; overriding the configured CLI
@@ -179,8 +236,14 @@ class HermesRuntime:
         # retaining Hermes' safety/tool policy.
         env = self._child_environment()
         process = subprocess.Popen(
-            command, cwd=str(self.hermes_root), env=env, stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+            command,
+            cwd=str(self.hermes_root),
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
         )
         deadline = time.monotonic() + self.timeout_seconds
         try:

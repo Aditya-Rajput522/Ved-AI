@@ -1,7 +1,7 @@
-﻿import argparse
-from pathlib import Path
-import os
+import argparse
 import sys
+from pathlib import Path
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -21,21 +21,13 @@ def main():
     from faster_whisper import WhisperModel
 
     cache = Path(r"D:\Ved-AI\hermes-data\cache\whisper")
-    model = WhisperModel(
-        a.model,
-        device="cpu",
-        compute_type="int8",
-        download_root=str(cache)
-    )
-    segments, _ = model.transcribe(
-        str(audio),
-        language=a.language,
-        vad_filter=True
-    )
+    model = WhisperModel(a.model, device="cpu", compute_type="int8", download_root=str(cache))
+    segments, _ = model.transcribe(str(audio), language=a.language, vad_filter=True)
     transcript = " ".join(s.text.strip() for s in segments).strip()
 
     (outdir / "transcript.txt").write_text(transcript, encoding="utf-8")
     print(transcript, flush=True)
+
 
 if __name__ == "__main__":
     try:

@@ -1,19 +1,32 @@
-import unittest
-import wave
-import types
 import threading
 import time
+import types
+import unittest
+import wave
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:
+    np = None
 from PySide6.QtCore import QCoreApplication
 
 from ved_ai.application.session_manager import SessionManager
-from ved_ai.infrastructure.voice import LocalSpeechRecognizer, LocalSpeechSynthesizer, VoiceConfig, VoiceUnavailable
+from ved_ai.infrastructure.voice import (
+    LocalSpeechRecognizer,
+    LocalSpeechSynthesizer,
+    VoiceConfig,
+    VoiceUnavailable,
+)
 
 
 class VoiceAdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if np is None:
+            raise unittest.SkipTest("numpy is not installed (optional voice dependency)")
+
     def test_configuration_is_local_and_lazy(self):
         recognizer = LocalSpeechRecognizer(VoiceConfig(language="hi"), model="small")
         self.assertEqual(recognizer.config.language, "hi")
@@ -33,7 +46,11 @@ class VoiceAdapterTests(unittest.TestCase):
 
     def test_sapi_fallback_does_not_call_engine_methods(self):
         synthesizer = LocalSpeechSynthesizer()
-        fake = type("FakePyttsx", (), {"init": staticmethod(lambda: (_ for _ in ()).throw(RuntimeError("COM")))})
+        fake = type(
+            "FakePyttsx",
+            (),
+            {"init": staticmethod(lambda: (_ for _ in ()).throw(RuntimeError("COM")))},
+        )
         with patch.dict("sys.modules", {"pyttsx3": fake}):
             self.assertFalse(synthesizer._load_engine())
 
@@ -63,7 +80,9 @@ class VoiceAdapterTests(unittest.TestCase):
         fake = types.SimpleNamespace(init=lambda: engine)
         synthesizer = LocalSpeechSynthesizer()
         with patch.dict("sys.modules", {"pyttsx3": fake}):
-            threads = [threading.Thread(target=synthesizer.speak, args=(f"speech-{i}",)) for i in range(12)]
+            threads = [
+                threading.Thread(target=synthesizer.speak, args=(f"speech-{i}",)) for i in range(12)
+            ]
             for thread in threads:
                 thread.start()
             for thread in threads:
@@ -77,10 +96,13 @@ class VoiceAdapterTests(unittest.TestCase):
         class Engine:
             def __init__(self):
                 self.calls = 0
+
             def setProperty(self, *_args):
                 pass
+
             def say(self, _text):
                 self.calls += 1
+
             def runAndWait(self):
                 if self.calls == 1:
                     raise RuntimeError("synthetic driver failure")
@@ -145,12 +167,27 @@ class VoiceAdapterTests(unittest.TestCase):
 
     def test_capture_ignores_stale_output_index_and_downmixes_verified_mme(self):
         devices = [
-            {"name": "Microphone Array (Realtek)", "max_input_channels": 2,
-             "max_output_channels": 0, "default_samplerate": 44_100, "hostapi": 0},
-            {"name": "Speakers (Realtek)", "max_input_channels": 0,
-             "max_output_channels": 2, "default_samplerate": 44_100, "hostapi": 0},
-            {"name": "Speakers 1 (Realtek output)", "max_input_channels": 0,
-             "max_output_channels": 2, "default_samplerate": 48_000, "hostapi": 3},
+            {
+                "name": "Microphone Array (Realtek)",
+                "max_input_channels": 2,
+                "max_output_channels": 0,
+                "default_samplerate": 44_100,
+                "hostapi": 0,
+            },
+            {
+                "name": "Speakers (Realtek)",
+                "max_input_channels": 0,
+                "max_output_channels": 2,
+                "default_samplerate": 44_100,
+                "hostapi": 0,
+            },
+            {
+                "name": "Speakers 1 (Realtek output)",
+                "max_input_channels": 0,
+                "max_output_channels": 2,
+                "default_samplerate": 48_000,
+                "hostapi": 3,
+            },
         ]
 
         class FakeSoundDevice:
@@ -171,10 +208,12 @@ class VoiceAdapterTests(unittest.TestCase):
             @staticmethod
             def rec(count, *, device, channels, **_kwargs):
                 assert device == 0
-                return np.column_stack((
-                    np.full(count, 0.2, dtype="float32"),
-                    np.full(count, 0.4, dtype="float32"),
-                ))
+                return np.column_stack(
+                    (
+                        np.full(count, 0.2, dtype="float32"),
+                        np.full(count, 0.4, dtype="float32"),
+                    )
+                )
 
             @staticmethod
             def wait():
@@ -193,10 +232,20 @@ class VoiceAdapterTests(unittest.TestCase):
 
     def test_capture_falls_back_to_verified_wdmks_native_rate(self):
         devices = [
-            {"name": "Microphone Array (Realtek)", "max_input_channels": 2,
-             "max_output_channels": 0, "default_samplerate": 44_100, "hostapi": 0},
-            {"name": "Headset microphone", "max_input_channels": 1,
-             "max_output_channels": 0, "default_samplerate": 16_000, "hostapi": 1},
+            {
+                "name": "Microphone Array (Realtek)",
+                "max_input_channels": 2,
+                "max_output_channels": 0,
+                "default_samplerate": 44_100,
+                "hostapi": 0,
+            },
+            {
+                "name": "Headset microphone",
+                "max_input_channels": 1,
+                "max_output_channels": 0,
+                "default_samplerate": 16_000,
+                "hostapi": 1,
+            },
         ]
 
         class FakeSoundDevice:
@@ -240,10 +289,20 @@ class VoiceAdapterTests(unittest.TestCase):
 
     def test_capture_prefers_realtek_identity_over_default_headset_index(self):
         devices = [
-            {"name": "Headset (OnePlus Nord Buds 4)", "max_input_channels": 1,
-             "max_output_channels": 0, "default_samplerate": 44_100, "hostapi": 0},
-            {"name": "Microphone Array (Realtek(R) Audio)", "max_input_channels": 2,
-             "max_output_channels": 0, "default_samplerate": 44_100, "hostapi": 0},
+            {
+                "name": "Headset (OnePlus Nord Buds 4)",
+                "max_input_channels": 1,
+                "max_output_channels": 0,
+                "default_samplerate": 44_100,
+                "hostapi": 0,
+            },
+            {
+                "name": "Microphone Array (Realtek(R) Audio)",
+                "max_input_channels": 2,
+                "max_output_channels": 0,
+                "default_samplerate": 44_100,
+                "hostapi": 0,
+            },
         ]
 
         class FakeSoundDevice:
@@ -305,7 +364,10 @@ class VoiceAdapterTests(unittest.TestCase):
 
         session = Session()
         from ved_ai.infrastructure.voice import VoiceAssistant
-        assistant = VoiceAssistant(session, recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None))
+
+        assistant = VoiceAssistant(
+            session, recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None)
+        )
         self.assertEqual(assistant.submit_recording(), "open Notepad")
         self.assertEqual(session.instructions, ["open Notepad"])
         self.assertTrue(assistant.last_submission_accepted)
@@ -317,11 +379,15 @@ class VoiceAdapterTests(unittest.TestCase):
 
         class Session:
             assistant_message = type("Signal", (), {"connect": lambda *_: None})()
+
             def submit_instruction(self, _text):
                 raise AssertionError("blank command must not reach the session")
 
         from ved_ai.infrastructure.voice import VoiceAssistant
-        assistant = VoiceAssistant(Session(), recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None))
+
+        assistant = VoiceAssistant(
+            Session(), recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None)
+        )
         # A recognizer normally strips the wake phrase before returning a
         # command; this test models an empty transcription explicitly.
         assistant.recognizer.listen_once = lambda: "   "
@@ -337,7 +403,10 @@ class VoiceAdapterTests(unittest.TestCase):
             assistant_message = type("Signal", (), {"connect": lambda *_: None})()
 
         from ved_ai.infrastructure.voice import VoiceAssistant
-        assistant = VoiceAssistant(Session(), recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None))
+
+        assistant = VoiceAssistant(
+            Session(), recognizer=Recognizer(), synthesizer=types.SimpleNamespace(stop=lambda: None)
+        )
         with self.assertRaisesRegex(VoiceUnavailable, "microphone unavailable"):
             assistant.submit_recording()
         self.assertIn("microphone unavailable", assistant.last_transcription_error)
@@ -349,12 +418,16 @@ class VoiceAdapterTests(unittest.TestCase):
 
         class Synth:
             is_speaking = False
+
             def __init__(self):
                 self.responses = []
+
             def speak(self, text):
                 self.responses.append(text)
+
             def stop(self):
                 pass
+
             def shutdown(self):
                 pass
 
@@ -362,6 +435,7 @@ class VoiceAdapterTests(unittest.TestCase):
         synth = Synth()
         session = SessionManager(Runtime())
         from ved_ai.infrastructure.voice import VoiceAssistant
+
         assistant = VoiceAssistant(
             session,
             recognizer=type("Recognizer", (), {"listen_once": lambda _self: "hello"})(),
@@ -417,12 +491,16 @@ class VoiceAdapterTests(unittest.TestCase):
 
         class Synth:
             is_speaking = False
+
             def __init__(self):
                 self.responses = []
+
             def speak(self, text):
                 self.responses.append(text)
+
             def stop(self):
                 pass
+
             def shutdown(self):
                 pass
 
@@ -431,6 +509,7 @@ class VoiceAdapterTests(unittest.TestCase):
         session = SessionManager(runtime)
         synth = Synth()
         from ved_ai.infrastructure.voice import VoiceAssistant
+
         assistant = VoiceAssistant(session, recognizer=Recognizer(), synthesizer=synth)
         self.assertEqual(assistant.submit_recording(), "open Notepad")
         self.assertTrue(session._runner.wait(2_000))

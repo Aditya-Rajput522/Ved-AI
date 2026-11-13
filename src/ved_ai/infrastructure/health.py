@@ -14,11 +14,17 @@ def _state(ok: bool | None) -> str:
 
 def collect_health(*, hermes_home=None, service_pid_file=None, router=None):
     home = Path(hermes_home or os.environ.get("HERMES_HOME", r"D:\Ved-AI\hermes-data"))
-    pid_file = Path(service_pid_file or Path(__file__).resolve().parents[3] / "logs" / "ved-ai-wake.pid")
+    pid_file = Path(
+        service_pid_file or Path(__file__).resolve().parents[3] / "logs" / "ved-ai-wake.pid"
+    )
     report = {
         "ved_ai": {"state": "READY", "package": "installed"},
-        "hermes_storage": {"state": _state((home / "config.yaml").is_file() and (home / "state.db").is_file())},
-        "nvidia_credentials": {"state": "READY" if os.environ.get("NVIDIA_API_KEY") else "NOT_TESTED"},
+        "hermes_storage": {
+            "state": _state((home / "config.yaml").is_file() and (home / "state.db").is_file())
+        },
+        "nvidia_credentials": {
+            "state": "READY" if os.environ.get("NVIDIA_API_KEY") else "NOT_TESTED"
+        },
         "ollama": {"state": "NOT_TESTED", "models": []},
         "wake_word_service": {"state": "READY" if pid_file.is_file() else "ERROR"},
         "startup": {"state": "NOT_TESTED"},

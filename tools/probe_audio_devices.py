@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 import time
 
 
@@ -25,7 +24,8 @@ def main() -> int:
         )
 
     input_candidates = [
-        index for index, info in enumerate(sd.query_devices())
+        index
+        for index, info in enumerate(sd.query_devices())
         if info["max_input_channels"]
         and hostapis[info["hostapi"]]["name"] == "MME"
         and "stereo mix" not in info["name"].casefold()
@@ -46,8 +46,11 @@ def main() -> int:
                     try:
                         sd.check_input_settings(device=index, samplerate=44_100, channels=channels)
                         samples = sd.rec(
-                            int(5.0 * 44_100), samplerate=44_100, channels=channels,
-                            device=index, dtype="float32",
+                            int(5.0 * 44_100),
+                            samplerate=44_100,
+                            channels=channels,
+                            device=index,
+                            dtype="float32",
                         )
                         sd.wait()
                         elapsed = time.perf_counter() - started

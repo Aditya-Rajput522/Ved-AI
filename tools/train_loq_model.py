@@ -11,8 +11,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import os
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -25,12 +23,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # acoustics 0.3 compatibility workaround for scipy 1.13+
 import scipy.special
+
 if not hasattr(scipy.special, "sph_harm") and hasattr(scipy.special, "sph_harm_y"):
     scipy.special.sph_harm = scipy.special.sph_harm_y
 
 
 class LOQWakeWordNet(nn.Module):
     """FCN architecture matching openWakeWord custom model specification."""
+
     def __init__(self, input_shape=(16, 96), layer_dim=128):
         super().__init__()
         self.flatten = nn.Flatten()
@@ -85,6 +85,7 @@ def load_dataset_audio(dataset_dir: Path) -> tuple[np.ndarray, np.ndarray]:
 def extract_features(audio: np.ndarray, batch_size: int = 16) -> np.ndarray:
     """Extract [N, 16, 96] Google speech embedding features using AudioFeatures."""
     from openwakeword.utils import AudioFeatures
+
     embedder = AudioFeatures(inference_framework="onnx", ncpu=1)
     features = embedder.embed_clips(audio, batch_size=batch_size, ncpu=1)
     return features
@@ -134,7 +135,9 @@ def train_and_calibrate(
                 val_pred = model(val_x)
                 val_loss = weighted_bce_loss(val_pred, val_y).item()
                 val_acc = ((val_pred >= 0.5) == (val_y >= 0.5)).float().mean().item()
-            print(f"Step {step+1:03d} | Train Loss: {loss.item():.4f} | Val Loss: {val_loss:.4f} | Val Acc: {val_acc*100:.2f}%")
+            print(
+                f"Step {step + 1:03d} | Train Loss: {loss.item():.4f} | Val Loss: {val_loss:.4f} | Val Acc: {val_acc * 100:.2f}%"
+            )
             if val_loss < best_val_loss:
                 best_val_loss = val_loss
                 best_weights = copy.deepcopy(model.state_dict())
@@ -148,8 +151,8 @@ def train_and_calibrate(
         val_pred = model(val_x).squeeze().cpu().numpy()
         y_true = val_y.squeeze().cpu().numpy()
 
-    pos_mask = (y_true == 1)
-    neg_mask = (y_true == 0)
+    pos_mask = y_true == 1
+    neg_mask = y_true == 0
     total_pos = pos_mask.sum()
     total_neg = neg_mask.sum()
 
@@ -164,10 +167,12 @@ def train_and_calibrate(
         neg_false_accepted = (val_pred[neg_mask] >= t).sum()
 
         frr = (total_pos - pos_detected) / max(1, total_pos)  # False Rejection Rate
-        far = neg_false_accepted / max(1, total_neg)           # False Acceptance Rate
+        far = neg_false_accepted / max(1, total_neg)  # False Acceptance Rate
 
         calib_stats[t] = {"FAR": float(far), "FRR": float(frr)}
-        print(f"  Threshold {t:.2f} -> FAR: {far*100:.2f}% ({neg_false_accepted}/{total_neg}) | FRR: {frr*100:.2f}% ({total_pos - pos_detected}/{total_pos})")
+        print(
+            f"  Threshold {t:.2f} -> FAR: {far * 100:.2f}% ({neg_false_accepted}/{total_neg}) | FRR: {frr * 100:.2f}% ({total_pos - pos_detected}/{total_pos})"
+        )
 
         # Objective: minimize FAR strictly (FAR < 0.01) while FRR < 0.05
         error_score = far * 10.0 + frr
